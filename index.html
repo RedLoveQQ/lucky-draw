@@ -636,6 +636,19 @@
       font-weight: 600;
     }
 
+    .sync-badge {
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(236, 72, 153, 0.12);
+      border: 1px solid rgba(236, 72, 153, 0.22);
+      color: #be185d;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -653,7 +666,12 @@
           <div class="subtitle">支援名單抽籤、數字區間、幸運轉盤與抽後移除</div>
         </div>
       </div>
-      <div class="header-actions">
+      <div class="header-actions" style="align-items: center;">
+        <span class="sync-badge" id="autosave-badge">✅ 已儲存於本機</span>
+        <button class="btn btn-sm btn-primary" id="save-now-btn" type="button">💾 儲存變更</button>
+        <button class="btn btn-sm" id="export-backup-btn" type="button">⬇ 匯出備份</button>
+        <button class="btn btn-sm" id="import-backup-btn" type="button">📂 匯入備份</button>
+        <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" />
         <button class="btn btn-sm" id="sound-toggle" type="button">🔊 音效：開</button>
         <button class="btn btn-sm" id="share-btn" type="button">🔗 複製分享連結</button>
       </div>
@@ -867,6 +885,12 @@
       const confettiCanvas = document.getElementById("confetti-canvas");
       const confettiCtx = confettiCanvas.getContext("2d");
 
+      const autosaveBadge = document.getElementById("autosave-badge");
+      const saveNowBtn = document.getElementById("save-now-btn");
+      const exportBackupBtn = document.getElementById("export-backup-btn");
+      const importBackupBtn = document.getElementById("import-backup-btn");
+      const importFileInput = document.getElementById("import-file-input");
+
       // App State
       let state = {
         title: "",
@@ -980,14 +1004,39 @@
         return avail;
       }
 
-      function saveState() {
+      function buildUrlHash() {
+        const payload = {
+          title: state.title,
+          mode: state.mode,
+          listEditorMode: state.listEditorMode,
+          rawText: state.rawText,
+          customPresets: state.customPresets || [],
+          rangeMin: state.rangeMin,
+          rangeMax: state.rangeMax,
+          drawCount: state.drawCount,
+          noRepeat: state.noRepeat,
+          dedupe: state.dedupe,
+          drawnSet: state.drawnSet || []
+        };
+        return "#data=" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      }
+
+      function saveState(showSavedTime = true) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (_) {}
+          if (autosaveBadge && showSavedTime) {
+            const t = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+            autosaveBadge.textContent = `✅ 已儲存於本機 (${t})`;
+          }
+        } catch (_) {
+          if (autosaveBadge) {
+            autosaveBadge.textContent = "⚠️ 瀏覽器阻擋本機儲存";
+          }
+        }
       }
 
       function loadState() {
-        // Check URL hash first for shared config
+        // Check URL hash if opened from a shared link, import it locally, then clean URL
         if (location.hash && location.hash.startsWith("#data=")) {
           try {
             const encoded = location.hash.slice(6);
@@ -995,6 +1044,10 @@
             const parsed = JSON.parse(json);
             if (parsed && typeof parsed === "object") {
               Object.assign(state, parsed);
+              saveState(false);
+              try {
+                history.replaceState(null, "", location.pathname + location.search);
+              } catch (_) {}
               return;
             }
           } catch (_) {}
@@ -1106,7 +1159,13 @@
           nameInput.type = "text";
           nameInput.className = "item-name-input";
           nameInput.value = group.name;
-          nameInput.title = "點擊可直接修改項目名稱";
+          nameInput.title = "點擊可直接修改項目名稱，按 Enter 儲存";
+          nameInput.addEventListener("keydown", e => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              nameInput.blur();
+            }
+          });
           nameInput.addEventListener("change", () => {
             const newName = nameInput.value.trim();
             if (!newName) {
@@ -1117,6 +1176,7 @@
               const updated = allItems.map(x => (x === group.name ? newName : x));
               state.drawnSet = state.drawnSet.map(x => (x === group.name ? newName : x));
               setRawItems(updated);
+              showToast(`已儲存修改為「${newName}」`);
             }
           });
 
@@ -1677,26 +1737,63 @@
         showToast("已清除中獎紀錄");
       });
 
+      saveNowBtn.addEventListener("click", () => {
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
+        saveState(true);
+        showToast("✅ 已儲存目前所有變更到這個裝置！");
+      });
+
       shareBtn.addEventListener("click", async () => {
-        const payload = {
-          title: state.title,
-          mode: state.mode,
-          rawText: state.rawText,
-          rangeMin: state.rangeMin,
-          rangeMax: state.rangeMax,
-          drawCount: state.drawCount,
-          noRepeat: state.noRepeat,
-          dedupe: state.dedupe
-        };
-        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-        const shareUrl = `${location.origin === "null" ? location.href.split("#")[0] : location.origin + location.pathname}#data=${encoded}`;
-        history.replaceState(null, "", "#data=" + encoded);
+        const hash = buildUrlHash();
+        const shareUrl = `${location.origin === "null" ? location.href.split("#")[0] : location.origin + location.pathname}${hash}`;
         try {
           await navigator.clipboard.writeText(shareUrl);
-          showToast("已複製附帶名單的網址！");
+          showToast("已複製附帶名單的分享連結！");
         } catch (_) {
-          showToast("已更新網址列，請直接複製網址");
+          showToast("無法存取剪貼簿，請改用「匯出備份」");
         }
+      });
+
+      exportBackupBtn.addEventListener("click", () => {
+        const dataStr = JSON.stringify(state, null, 2);
+        const blob = new Blob([dataStr], { type: "application/json;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const today = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `lucky-draw-backup-${today}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("已匯出抽籤設定備份檔（.json）");
+      });
+
+      importBackupBtn.addEventListener("click", () => {
+        importFileInput.value = "";
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener("change", () => {
+        const file = importFileInput.files && importFileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ""));
+            if (!parsed || typeof parsed !== "object" || typeof parsed.rawText !== "string") {
+              showToast("檔案格式不正確，請選擇本工具匯出的 .json 備份檔");
+              return;
+            }
+            Object.assign(state, parsed);
+            saveState();
+            renderUI();
+            showToast("✅ 已成功匯入備份名單與設定！");
+          } catch (_) {
+            showToast("讀取失敗：檔案不是有效的 JSON 格式");
+          }
+        };
+        reader.readAsText(file, "UTF-8");
       });
 
       loadState();

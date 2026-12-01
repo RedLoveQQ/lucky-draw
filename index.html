@@ -6,19 +6,19 @@
   <title>幸運抽籤工具 Lucky Draw</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --bg-card: rgba(30, 41, 59, 0.86);
-      --bg-input: rgba(15, 23, 42, 0.78);
-      --border: rgba(148, 163, 184, 0.18);
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --primary: #6366f1;
-      --primary-hover: #4f46e5;
-      --accent: #f59e0b;
+      --bg: #ffe4f0;
+      --bg-card: rgba(255, 255, 255, 0.84);
+      --bg-input: rgba(255, 245, 250, 0.92);
+      --border: rgba(236, 72, 153, 0.22);
+      --text: #501131;
+      --text-muted: #9d4b73;
+      --primary: #ec4899;
+      --primary-hover: #db2777;
+      --accent: #f43f5e;
       --success: #10b981;
-      --danger: #ef4444;
+      --danger: #e11d48;
       --radius: 16px;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --shadow: 0 18px 42px rgba(219, 39, 119, 0.14);
     }
 
     * {
@@ -30,10 +30,10 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       background:
-        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.24), transparent 40%),
-        radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.18), transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.14), transparent 45%),
-        var(--bg);
+        radial-gradient(circle at 12% 15%, rgba(244, 114, 182, 0.38), transparent 42%),
+        radial-gradient(circle at 88% 20%, rgba(251, 113, 133, 0.3), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(249, 168, 212, 0.42), transparent 48%),
+        linear-gradient(160deg, #fff0f6 0%, #ffe0ee 55%, #ffd1e6 100%);
       color: var(--text);
       min-height: 100vh;
       padding: 24px 16px 48px;
@@ -73,11 +73,11 @@
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #6366f1, #ec4899);
+      background: linear-gradient(135deg, #ec4899, #fb7185);
       display: grid;
       place-items: center;
       font-size: 22px;
-      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.35);
     }
 
     h1 {
@@ -153,9 +153,9 @@
     }
 
     .tab-btn.active {
-      background: var(--primary);
+      background: linear-gradient(135deg, #ec4899, #f43f5e);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35);
     }
 
     label {
@@ -212,8 +212,8 @@
 
     .chip {
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-muted);
+      background: rgba(236, 72, 153, 0.08);
+      color: var(--text);
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.76rem;
@@ -222,9 +222,9 @@
     }
 
     .chip:hover {
-      background: rgba(99, 102, 241, 0.2);
-      color: var(--text);
-      border-color: rgba(99, 102, 241, 0.5);
+      background: rgba(236, 72, 153, 0.2);
+      color: #831843;
+      border-color: rgba(236, 72, 153, 0.5);
     }
 
     .toggle-row {
@@ -252,7 +252,7 @@
     .slider {
       position: absolute;
       inset: 0;
-      background: #334155;
+      background: #f3c1d8;
       border-radius: 999px;
       cursor: pointer;
       transition: 0.2s;
@@ -280,7 +280,7 @@
 
     .btn {
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.72);
       color: var(--text);
       padding: 9px 14px;
       border-radius: 10px;
@@ -295,7 +295,7 @@
     }
 
     .btn:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(236, 72, 153, 0.14);
     }
 
     .btn:disabled {
@@ -304,19 +304,19 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      background: linear-gradient(135deg, #ec4899, #f43f5e);
       border-color: transparent;
       color: #fff;
-      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.35);
     }
 
     .btn-primary:hover:not(:disabled) {
-      filter: brightness(1.08);
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      filter: brightness(1.06);
+      background: linear-gradient(135deg, #ec4899, #f43f5e);
     }
 
     .btn-danger {
-      color: #fca5a5;
+      color: #be123c;
     }
 
     .btn-sm {
@@ -357,7 +357,7 @@
     .stage-area {
       min-height: 360px;
       border-radius: 14px;
-      background: radial-gradient(circle at center, rgba(99, 102, 241, 0.12), rgba(15, 23, 42, 0.65));
+      background: radial-gradient(circle at center, rgba(244, 114, 182, 0.2), rgba(255, 242, 248, 0.9));
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -386,8 +386,8 @@
       height: 0;
       border-left: 14px solid transparent;
       border-right: 14px solid transparent;
-      border-top: 26px solid #f59e0b;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+      border-top: 26px solid #be185d;
+      filter: drop-shadow(0 4px 8px rgba(190, 24, 93, 0.35));
       z-index: 5;
     }
 
@@ -396,7 +396,7 @@
       height: 300px;
       max-width: 100%;
       border-radius: 50%;
-      box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 0 6px rgba(236, 72, 153, 0.16), 0 18px 40px rgba(219, 39, 119, 0.22);
     }
 
     .slot-display {
@@ -422,14 +422,14 @@
     }
 
     .winner-pill {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(236, 72, 153, 0.25));
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: linear-gradient(135deg, #ec4899, #fb7185);
+      border: 1px solid rgba(255, 255, 255, 0.55);
       padding: 16px 28px;
       border-radius: 16px;
       font-size: 1.9rem;
       font-weight: 800;
       color: #fff;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 12px 30px rgba(236, 72, 153, 0.3);
       animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       word-break: break-word;
       max-width: 100%;
@@ -437,8 +437,9 @@
 
     .winner-pill.rolling {
       font-size: 2.1rem;
-      background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(148, 163, 184, 0.25);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--text);
+      border-color: rgba(236, 72, 153, 0.35);
       animation: none;
     }
 
@@ -490,7 +491,7 @@
 
     .history-winners {
       font-weight: 600;
-      color: #fde68a;
+      color: #db2777;
       flex: 1;
     }
 
@@ -506,9 +507,9 @@
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: #1e293b;
+      background: #831843;
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 0.875rem;
@@ -516,7 +517,7 @@
       pointer-events: none;
       transition: all 0.25s;
       z-index: 1000;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 10px 30px rgba(131, 24, 67, 0.35);
     }
 
     .toast.show {
@@ -568,8 +569,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(236, 72, 153, 0.16);
       border-radius: 8px;
       padding: 6px 8px;
       font-size: 0.875rem;
@@ -591,7 +592,7 @@
     }
 
     .item-name-input:focus {
-      background: rgba(15, 23, 42, 0.9) !important;
+      background: #ffffff !important;
       border-color: var(--primary) !important;
     }
 
@@ -604,8 +605,8 @@
 
     .mini-btn {
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-muted);
+      background: rgba(236, 72, 153, 0.08);
+      color: var(--text);
       width: 24px;
       height: 24px;
       border-radius: 6px;
@@ -617,19 +618,19 @@
     }
 
     .mini-btn:hover {
-      background: rgba(255, 255, 255, 0.14);
-      color: var(--text);
+      background: rgba(236, 72, 153, 0.2);
+      color: #831843;
     }
 
     .mini-btn.del:hover {
-      background: rgba(239, 68, 68, 0.25);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(225, 29, 72, 0.18);
+      color: #be123c;
+      border-color: rgba(225, 29, 72, 0.45);
     }
 
     .weight-badge {
       font-size: 0.75rem;
-      color: #fde68a;
+      color: #db2777;
       min-width: 24px;
       text-align: center;
       font-weight: 600;
@@ -775,7 +776,7 @@
                 <div class="wheel-pointer"></div>
                 <canvas id="wheel-canvas" width="600" height="600"></canvas>
               </div>
-              <div id="wheel-result" style="margin-top: 14px; font-size: 1.25rem; font-weight: 700; min-height: 30px; color: #fde68a;"></div>
+              <div id="wheel-result" style="margin-top: 14px; font-size: 1.25rem; font-weight: 700; min-height: 30px; color: #be185d;"></div>
             </div>
           </div>
 
@@ -814,9 +815,9 @@
       };
 
       const WHEEL_COLORS = [
-        "#6366f1", "#ec4899", "#f59e0b", "#10b981",
-        "#06b6d4", "#8b5cf6", "#f43f5e", "#14b8a6",
-        "#eab308", "#3b82f6"
+        "#ec4899", "#f472b6", "#fb7185", "#e879f9",
+        "#f43f5e", "#db2777", "#c084fc", "#fda4af",
+        "#be185d", "#fb923c"
       ];
 
       // DOM elements
@@ -1217,8 +1218,10 @@
         const isCards = state.listEditorMode !== "bulk";
         itemCardsContainer.classList.toggle("hidden", !isCards);
         itemsTextarea.classList.toggle("hidden", isCards);
+        listModeCardsBtn.style.background = isCards ? "var(--primary)" : "";
         listModeCardsBtn.style.borderColor = isCards ? "var(--primary)" : "";
         listModeCardsBtn.style.color = isCards ? "#fff" : "";
+        listModeBulkBtn.style.background = !isCards ? "var(--primary)" : "";
         listModeBulkBtn.style.borderColor = !isCards ? "var(--primary)" : "";
         listModeBulkBtn.style.color = !isCards ? "#fff" : "";
 
@@ -1251,11 +1254,11 @@
         wheelCtx.clearRect(0, 0, size, size);
 
         if (!items.length) {
-          wheelCtx.fillStyle = "#1e293b";
+          wheelCtx.fillStyle = "#fce7f3";
           wheelCtx.beginPath();
           wheelCtx.arc(cx, cy, radius, 0, Math.PI * 2);
           wheelCtx.fill();
-          wheelCtx.fillStyle = "#94a3b8";
+          wheelCtx.fillStyle = "#9d4b73";
           wheelCtx.font = "bold 26px sans-serif";
           wheelCtx.textAlign = "center";
           wheelCtx.textBaseline = "middle";
@@ -1278,7 +1281,7 @@
           wheelCtx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
           wheelCtx.fill();
           wheelCtx.lineWidth = 2;
-          wheelCtx.strokeStyle = "rgba(15, 23, 42, 0.55)";
+          wheelCtx.strokeStyle = "rgba(255, 255, 255, 0.7)";
           wheelCtx.stroke();
 
           // Label
@@ -1298,10 +1301,10 @@
         // Center hub
         wheelCtx.beginPath();
         wheelCtx.arc(cx, cy, 28, 0, Math.PI * 2);
-        wheelCtx.fillStyle = "#0f172a";
+        wheelCtx.fillStyle = "#fff0f6";
         wheelCtx.fill();
         wheelCtx.lineWidth = 4;
-        wheelCtx.strokeStyle = "#f59e0b";
+        wheelCtx.strokeStyle = "#db2777";
         wheelCtx.stroke();
       }
 

@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>幸運抽籤工具 Lucky Draw</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.86);
+      --bg-input: rgba(15, 23, 42, 0.78);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --radius: 16px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.24), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      line-height: 1.5;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      min-height: 190px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip:hover {
+      background: rgba(99, 102, 241, 0.2);
+      color: var(--text);
+      border-color: rgba(99, 102, 241, 0.5);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      display: inline-block;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #334155;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    }
+
+    .btn-danger {
+      color: #fca5a5;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+
+    .stage-card {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stage-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .view-switch {
+      display: flex;
+      gap: 6px;
+    }
+
+    .stage-area {
+      min-height: 360px;
+      border-radius: 14px;
+      background: radial-gradient(circle at center, rgba(99, 102, 241, 0.12), rgba(15, 23, 42, 0.65));
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 310px;
+      height: 310px;
+      max-width: 100%;
+      display: grid;
+      place-items: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid #f59e0b;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+      z-index: 5;
+    }
+
+    #wheel-canvas {
+      width: 300px;
+      height: 300px;
+      max-width: 100%;
+      border-radius: 50%;
+      box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .slot-display {
+      text-align: center;
+      width: 100%;
+    }
+
+    .slot-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .winners-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .winner-pill {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(236, 72, 153, 0.25));
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 16px 28px;
+      border-radius: 16px;
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      word-break: break-word;
+      max-width: 100%;
+    }
+
+    .winner-pill.rolling {
+      font-size: 2.1rem;
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(148, 163, 184, 0.25);
+      animation: none;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .draw-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .draw-btn {
+      min-width: 200px;
+      padding: 14px 28px;
+      font-size: 1.05rem;
+      border-radius: 12px;
+    }
+
+    .history-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.875rem;
+    }
+
+    .history-round {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .history-winners {
+      font-weight: 600;
+      color: #fde68a;
+      flex: 1;
+    }
+
+    .empty-note {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      text-align: center;
+      padding: 18px 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 1000;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .add-item-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .add-item-row input[type="text"] {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .add-item-row input[type="number"] {
+      width: 64px;
+      text-align: center;
+      padding: 10px 6px;
+    }
+
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-chips-box {
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.875rem;
+    }
+
+    .item-row.drawn {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    .item-name-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent !important;
+      border: 1px solid transparent !important;
+      padding: 3px 6px !important;
+      font-size: 0.875rem !important;
+      border-radius: 6px !important;
+    }
+
+    .item-name-input:focus {
+      background: rgba(15, 23, 42, 0.9) !important;
+      border-color: var(--primary) !important;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      line-height: 1;
+    }
+
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+    }
+
+    .mini-btn.del:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .weight-badge {
+      font-size: 0.75rem;
+      color: #fde68a;
+      min-width: 24px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🎲</div>
+        <div>
+          <h1 id="page-title">幸運抽籤工具</h1>
+          <div class="subtitle">支援名單抽籤、數字區間、幸運轉盤與抽後移除</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-sm" id="sound-toggle" type="button">🔊 音效：開</button>
+        <button class="btn btn-sm" id="share-btn" type="button">🔗 複製分享連結</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left Panel: Pool & Settings -->
+      <section class="card">
+        <div class="card-title">
+          <span>抽籤設定</span>
+          <button class="btn btn-sm" id="reset-pool-btn" type="button" title="恢復所有被移除的項目">↺ 重置抽籤池</button>
+        </div>
+
+        <div class="field">
+          <label for="draw-title-input">活動標題（選填）</label>
+          <input id="draw-title-input" type="text" placeholder="例如：團隊週五午餐抽籤、尾牙頭獎" />
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-mode="list" type="button">名單抽籤</button>
+          <button class="tab-btn" data-mode="range" type="button">數字區間</button>
+        </div>
+
+        <!-- Custom List Mode -->
+        <div id="mode-list">
+          <div class="preset-row" id="preset-row">
+            <button class="chip" data-preset="lunch" type="button">🍱 午餐吃什麼</button>
+            <button class="chip" data-preset="prize" type="button">🎁 活動抽獎</button>
+            <button class="chip" data-preset="team" type="button">👥 隨機點名</button>
+          </div>
+
+          <label for="new-item-input">自行新增抽籤項目（按 Enter 快速加入）</label>
+          <div class="add-item-row">
+            <input id="new-item-input" type="text" placeholder="輸入項目名稱..." />
+            <input id="new-item-weight" type="number" min="1" max="50" value="1" title="張數／權重" />
+            <button class="btn btn-primary btn-sm" id="add-item-btn" type="button" style="padding: 10px 12px;">➕ 新增</button>
+          </div>
+
+          <div class="list-toolbar">
+            <div style="display: flex; gap: 4px;">
+              <button class="chip" id="list-mode-cards-btn" type="button">📋 逐項管理</button>
+              <button class="chip" id="list-mode-bulk-btn" type="button">📝 批次貼上</button>
+            </div>
+            <div style="display: flex; gap: 4px;">
+              <button class="chip" id="save-preset-btn" type="button">💾 存成範本</button>
+              <button class="chip" id="clear-list-btn" type="button">🗑 清空</button>
+            </div>
+          </div>
+
+          <div id="item-cards-container" class="item-chips-box"></div>
+          <textarea id="items-textarea" class="hidden" placeholder="請輸入抽籤項目，每行一個（也可直接貼上名單）..."></textarea>
+
+          <div class="stats-bar">
+            <span id="pool-stats">目前抽籤池：0 個項目</span>
+          </div>
+        </div>
+
+        <!-- Number Range Mode -->
+        <div id="mode-range" class="hidden">
+          <div class="row">
+            <div>
+              <label for="range-min">起始數字</label>
+              <input id="range-min" type="number" value="1" />
+            </div>
+            <div>
+              <label for="range-max">結束數字</label>
+              <input id="range-max" type="number" value="50" />
+            </div>
+          </div>
+          <div class="stats-bar">
+            <span id="range-stats">目前抽籤池：50 個數字</span>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 8px;">
+          <label for="draw-count">每次抽出數量</label>
+          <input id="draw-count" type="number" min="1" max="100" value="1" />
+        </div>
+
+        <div class="toggle-row">
+          <span>不重複抽取（抽中後移出池子）</span>
+          <label class="switch">
+            <input id="no-repeat-toggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <span>自動去重輸入名單</span>
+          <label class="switch">
+            <input id="dedupe-toggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Right Panel: Stage & History -->
+      <div class="stage-card">
+        <section class="card">
+          <div class="stage-top">
+            <div class="card-title" style="margin-bottom: 0;">抽籤舞台</div>
+            <div class="view-switch">
+              <button class="btn btn-sm active" id="view-slot-btn" type="button">🎴 滾動卡片</button>
+              <button class="btn btn-sm" id="view-wheel-btn" type="button">🎡 幸運轉盤</button>
+            </div>
+          </div>
+
+          <div class="stage-area" style="margin-top: 14px;">
+            <!-- Slot / Card View -->
+            <div id="slot-view" class="slot-display">
+              <div class="slot-label" id="stage-status">準備就緒，點擊下方按鈕開始抽籤</div>
+              <div class="winners-grid" id="winners-grid">
+                <div class="winner-pill" style="opacity: 0.45; font-size: 1.35rem;">✨ 等待開獎 ✨</div>
+              </div>
+            </div>
+
+            <!-- Wheel View -->
+            <div id="wheel-view" class="hidden" style="text-align: center;">
+              <div class="wheel-wrap">
+                <div class="wheel-pointer"></div>
+                <canvas id="wheel-canvas" width="600" height="600"></canvas>
+              </div>
+              <div id="wheel-result" style="margin-top: 14px; font-size: 1.25rem; font-weight: 700; min-height: 30px; color: #fde68a;"></div>
+            </div>
+          </div>
+
+          <div class="draw-controls" style="margin-top: 16px;">
+            <button class="btn btn-primary draw-btn" id="draw-btn" type="button">🎯 開始抽籤</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">
+            <span>中獎紀錄 (<span id="history-count">0</span>)</span>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-sm" id="copy-history-btn" type="button">📋 複製結果</button>
+              <button class="btn btn-sm" id="export-csv-btn" type="button">⬇ 匯出 CSV</button>
+              <button class="btn btn-sm btn-danger" id="clear-history-btn" type="button">🗑 清除</button>
+            </div>
+          </div>
+          <div class="history-list" id="history-list">
+            <div class="empty-note">尚無抽籤紀錄</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "lucky_draw_state_v1";
+
+      const PRESETS = {
+        lunch: ["牛肉麵", "滷肉飯", "日式拉麵", "義大利麵", "健康餐盒", "泰式打拋豬", "鍋貼水餃", "迴轉壽司"],
+        prize: ["頭獎：Switch 2", "貳獎：AirPods Pro", "參獎：百貨禮券 $2000", "肆獎：星巴克飲品券 x5", "特別獎：帶薪休假半天", "參加獎：飲料一杯"],
+        team: ["王小明", "陳美玲", "林志豪", "張雅婷", "李建國", "黃詩涵", "吳宗憲", "劉佳穎"]
+      };
+
+      const WHEEL_COLORS = [
+        "#6366f1", "#ec4899", "#f59e0b", "#10b981",
+        "#06b6d4", "#8b5cf6", "#f43f5e", "#14b8a6",
+        "#eab308", "#3b82f6"
+      ];
+
+      // DOM elements
+      const pageTitle = document.getElementById("page-title");
+      const titleInput = document.getElementById("draw-title-input");
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const modeListEl = document.getElementById("mode-list");
+      const modeRangeEl = document.getElementById("mode-range");
+      const presetRow = document.getElementById("preset-row");
+      const newItemInput = document.getElementById("new-item-input");
+      const newItemWeight = document.getElementById("new-item-weight");
+      const addItemBtn = document.getElementById("add-item-btn");
+      const listModeCardsBtn = document.getElementById("list-mode-cards-btn");
+      const listModeBulkBtn = document.getElementById("list-mode-bulk-btn");
+      const itemCardsContainer = document.getElementById("item-cards-container");
+      const savePresetBtn = document.getElementById("save-preset-btn");
+      const itemsTextarea = document.getElementById("items-textarea");
+      const rangeMinInput = document.getElementById("range-min");
+      const rangeMaxInput = document.getElementById("range-max");
+      const drawCountInput = document.getElementById("draw-count");
+      const noRepeatToggle = document.getElementById("no-repeat-toggle");
+      const dedupeToggle = document.getElementById("dedupe-toggle");
+      const poolStats = document.getElementById("pool-stats");
+      const rangeStats = document.getElementById("range-stats");
+      const resetPoolBtn = document.getElementById("reset-pool-btn");
+      const clearListBtn = document.getElementById("clear-list-btn");
+      const soundToggleBtn = document.getElementById("sound-toggle");
+      const shareBtn = document.getElementById("share-btn");
+
+      const viewSlotBtn = document.getElementById("view-slot-btn");
+      const viewWheelBtn = document.getElementById("view-wheel-btn");
+      const slotView = document.getElementById("slot-view");
+      const wheelView = document.getElementById("wheel-view");
+      const stageStatus = document.getElementById("stage-status");
+      const winnersGrid = document.getElementById("winners-grid");
+      const wheelCanvas = document.getElementById("wheel-canvas");
+      const wheelCtx = wheelCanvas.getContext("2d");
+      const wheelResult = document.getElementById("wheel-result");
+      const drawBtn = document.getElementById("draw-btn");
+
+      const historyListEl = document.getElementById("history-list");
+      const historyCountEl = document.getElementById("history-count");
+      const copyHistoryBtn = document.getElementById("copy-history-btn");
+      const exportCsvBtn = document.getElementById("export-csv-btn");
+      const clearHistoryBtn = document.getElementById("clear-history-btn");
+      const toastEl = document.getElementById("toast");
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+
+      // App State
+      let state = {
+        title: "",
+        mode: "list", // 'list' | 'range'
+        view: "slot", // 'slot' | 'wheel'
+        listEditorMode: "cards", // 'cards' | 'bulk'
+        rawText: PRESETS.lunch.join("\n"),
+        customPresets: [],
+        rangeMin: 1,
+        rangeMax: 50,
+        drawCount: 1,
+        noRepeat: true,
+        dedupe: false,
+        sound: true,
+        drawnSet: [], // items/numbers already drawn when noRepeat is true
+        history: []
+      };
+
+      let isDrawing = false;
+      let wheelAngle = 0;
+      let audioCtx = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      }
+
+      // Cryptographically fair random integer in [0, max)
+      function secureRandInt(max) {
+        if (max <= 1) return 0;
+        const arr = new Uint32Array(1);
+        const limit = Math.floor(0xffffffff / max) * max;
+        let val;
+        do {
+          crypto.getRandomValues(arr);
+          val = arr[0];
+        } while (val >= limit);
+        return val % max;
+      }
+
+      function playTick(freq = 520, duration = 0.04) {
+        if (!state.sound) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      function playFanfare() {
+        if (!state.sound) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          setTimeout(() => playTick(n, 0.22), idx * 90);
+        });
+      }
+
+      function parseListItems() {
+        const parts = state.rawText
+          .split(/[\n,，]+/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        if (state.dedupe) {
+          return Array.from(new Set(parts));
+        }
+        return parts;
+      }
+
+      function getAllPoolItems() {
+        if (state.mode === "list") {
+          return parseListItems();
+        }
+        const min = parseInt(state.rangeMin, 10);
+        const max = parseInt(state.rangeMax, 10);
+        if (Number.isNaN(min) || Number.isNaN(max) || max < min) return [];
+        const total = Math.min(max - min + 1, 10000);
+        const arr = [];
+        for (let i = 0; i < total; i++) {
+          arr.push(String(min + i));
+        }
+        return arr;
+      }
+
+      function getAvailablePool() {
+        const all = getAllPoolItems();
+        if (!state.noRepeat) return all;
+        // Remove drawn occurrences one-for-one so duplicate entries behave predictably
+        const remainingCounts = new Map();
+        for (const item of state.drawnSet) {
+          remainingCounts.set(item, (remainingCounts.get(item) || 0) + 1);
+        }
+        const avail = [];
+        for (const item of all) {
+          const used = remainingCounts.get(item) || 0;
+          if (used > 0) {
+            remainingCounts.set(item, used - 1);
+          } else {
+            avail.push(item);
+          }
+        }
+        return avail;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function loadState() {
+        // Check URL hash first for shared config
+        if (location.hash && location.hash.startsWith("#data=")) {
+          try {
+            const encoded = location.hash.slice(6);
+            const json = decodeURIComponent(escape(atob(encoded)));
+            const parsed = JSON.parse(json);
+            if (parsed && typeof parsed === "object") {
+              Object.assign(state, parsed);
+              return;
+            }
+          } catch (_) {}
+        }
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            Object.assign(state, JSON.parse(saved));
+          }
+        } catch (_) {}
+      }
+
+      function renderPresets() {
+        const builtins = [
+          { key: "lunch", label: "🍱 午餐吃什麼" },
+          { key: "prize", label: "🎁 活動抽獎" },
+          { key: "team", label: "👥 隨機點名" }
+        ];
+        presetRow.innerHTML = "";
+        builtins.forEach(p => {
+          const btn = document.createElement("button");
+          btn.className = "chip";
+          btn.type = "button";
+          btn.textContent = p.label;
+          btn.addEventListener("click", () => {
+            state.rawText = PRESETS[p.key].join("\n");
+            state.drawnSet = [];
+            saveState();
+            renderUI();
+            showToast("已套用範本名單");
+          });
+          presetRow.appendChild(btn);
+        });
+
+        (state.customPresets || []).forEach((cp, idx) => {
+          const wrap = document.createElement("span");
+          wrap.style.display = "inline-flex";
+          wrap.style.alignItems = "center";
+          wrap.style.gap = "2px";
+
+          const btn = document.createElement("button");
+          btn.className = "chip";
+          btn.type = "button";
+          btn.textContent = `⭐ ${cp.name}`;
+          btn.addEventListener("click", () => {
+            state.rawText = cp.rawText;
+            state.drawnSet = [];
+            saveState();
+            renderUI();
+            showToast(`已套用「${cp.name}」`);
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "chip";
+          delBtn.type = "button";
+          delBtn.textContent = "×";
+          delBtn.title = "刪除此範本";
+          delBtn.style.padding = "4px 6px";
+          delBtn.addEventListener("click", () => {
+            state.customPresets.splice(idx, 1);
+            saveState();
+            renderPresets();
+            showToast("已刪除自訂範本");
+          });
+
+          wrap.appendChild(btn);
+          wrap.appendChild(delBtn);
+          presetRow.appendChild(wrap);
+        });
+      }
+
+      function setRawItems(itemsArray) {
+        state.rawText = itemsArray.join("\n");
+        itemsTextarea.value = state.rawText;
+        saveState();
+        updateStatsAndWheel();
+      }
+
+      function renderItemCards() {
+        const allItems = parseListItems();
+        const availItems = state.mode === "list" ? getAvailablePool() : [];
+        const availCounts = new Map();
+        availItems.forEach(item => availCounts.set(item, (availCounts.get(item) || 0) + 1));
+
+        // Group identical items in order of first appearance
+        const grouped = [];
+        const map = new Map();
+        allItems.forEach(item => {
+          if (!map.has(item)) {
+            const entry = { name: item, total: 0 };
+            map.set(item, entry);
+            grouped.push(entry);
+          }
+          map.get(item).total++;
+        });
+
+        itemCardsContainer.innerHTML = "";
+        if (!grouped.length) {
+          itemCardsContainer.innerHTML = '<div class="empty-note" style="padding: 12px 0;">目前沒有項目，請在上方輸入框新增內容</div>';
+          return;
+        }
+
+        grouped.forEach(group => {
+          const remaining = availCounts.get(group.name) || 0;
+          const row = document.createElement("div");
+          row.className = "item-row" + (state.noRepeat && remaining === 0 ? " drawn" : "");
+
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.className = "item-name-input";
+          nameInput.value = group.name;
+          nameInput.title = "點擊可直接修改項目名稱";
+          nameInput.addEventListener("change", () => {
+            const newName = nameInput.value.trim();
+            if (!newName) {
+              nameInput.value = group.name;
+              return;
+            }
+            if (newName !== group.name) {
+              const updated = allItems.map(x => (x === group.name ? newName : x));
+              state.drawnSet = state.drawnSet.map(x => (x === group.name ? newName : x));
+              setRawItems(updated);
+            }
+          });
+
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+
+          if (!state.dedupe) {
+            const minusBtn = document.createElement("button");
+            minusBtn.type = "button";
+            minusBtn.className = "mini-btn";
+            minusBtn.textContent = "-";
+            minusBtn.title = "減少 1 份";
+            minusBtn.addEventListener("click", () => {
+              const idx = allItems.lastIndexOf(group.name);
+              if (idx !== -1) {
+                allItems.splice(idx, 1);
+                setRawItems(allItems);
+              }
+            });
+
+            const badge = document.createElement("span");
+            badge.className = "weight-badge";
+            badge.textContent = `x${group.total}`;
+            badge.title = state.noRepeat ? `剩餘 ${remaining} / 共 ${group.total} 份` : `共 ${group.total} 份`;
+
+            const plusBtn = document.createElement("button");
+            plusBtn.type = "button";
+            plusBtn.className = "mini-btn";
+            plusBtn.textContent = "+";
+            plusBtn.title = "增加 1 份（提高抽中機率）";
+            plusBtn.addEventListener("click", () => {
+              allItems.push(group.name);
+              setRawItems(allItems);
+            });
+
+            actions.appendChild(minusBtn);
+            actions.appendChild(badge);
+            actions.appendChild(plusBtn);
+          }
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "mini-btn del";
+          delBtn.textContent = "×";
+          delBtn.title = "刪除此項目";
+          delBtn.addEventListener("click", () => {
+            const filtered = allItems.filter(x => x !== group.name);
+            state.drawnSet = state.drawnSet.filter(x => x !== group.name);
+            setRawItems(filtered);
+          });
+
+          actions.appendChild(delBtn);
+          row.appendChild(nameInput);
+          row.appendChild(actions);
+          itemCardsContainer.appendChild(row);
+        });
+      }
+
+      function addNewItem() {
+        const text = newItemInput.value.trim();
+        if (!text) {
+          newItemInput.focus();
+          return;
+        }
+        const weight = state.dedupe ? 1 : Math.min(50, Math.max(1, parseInt(newItemWeight.value, 10) || 1));
+        const items = parseListItems();
+        if (state.dedupe && items.includes(text)) {
+          showToast(`「${text}」已在名單中`);
+          newItemInput.select();
+          return;
+        }
+        for (let i = 0; i < weight; i++) {
+          items.push(text);
+        }
+        newItemInput.value = "";
+        newItemWeight.value = 1;
+        setRawItems(items);
+        newItemInput.focus();
+        showToast(weight > 1 ? `已新增「${text}」x${weight}` : `已新增「${text}」`);
+      }
+
+      function renderUI() {
+        pageTitle.textContent = state.title.trim() || "幸運抽籤工具";
+        titleInput.value = state.title;
+        itemsTextarea.value = state.rawText;
+        rangeMinInput.value = state.rangeMin;
+        rangeMaxInput.value = state.rangeMax;
+        drawCountInput.value = state.drawCount;
+        noRepeatToggle.checked = state.noRepeat;
+        dedupeToggle.checked = state.dedupe;
+        soundToggleBtn.textContent = state.sound ? "🔊 音效：開" : "🔇 音效：關";
+
+        tabBtns.forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.mode === state.mode);
+        });
+        modeListEl.classList.toggle("hidden", state.mode !== "list");
+        modeRangeEl.classList.toggle("hidden", state.mode !== "range");
+
+        const isCards = state.listEditorMode !== "bulk";
+        itemCardsContainer.classList.toggle("hidden", !isCards);
+        itemsTextarea.classList.toggle("hidden", isCards);
+        listModeCardsBtn.style.borderColor = isCards ? "var(--primary)" : "";
+        listModeCardsBtn.style.color = isCards ? "#fff" : "";
+        listModeBulkBtn.style.borderColor = !isCards ? "var(--primary)" : "";
+        listModeBulkBtn.style.color = !isCards ? "#fff" : "";
+
+        viewSlotBtn.classList.toggle("btn-primary", state.view === "slot");
+        viewWheelBtn.classList.toggle("btn-primary", state.view === "wheel");
+        slotView.classList.toggle("hidden", state.view !== "slot");
+        wheelView.classList.toggle("hidden", state.view !== "wheel");
+
+        renderPresets();
+        updateStatsAndWheel();
+        renderHistory();
+      }
+
+      function updateStatsAndWheel() {
+        const all = getAllPoolItems();
+        const avail = getAvailablePool();
+        poolStats.textContent = `抽籤池：剩餘 ${avail.length} / 總共 ${all.length} 個項目`;
+        rangeStats.textContent = `抽籤池：剩餘 ${avail.length} / 總共 ${all.length} 個數字`;
+        if (state.mode === "list") {
+          renderItemCards();
+        }
+        drawWheel(avail);
+      }
+
+      function drawWheel(items) {
+        const size = wheelCanvas.width;
+        const cx = size / 2;
+        const cy = size / 2;
+        const radius = size / 2 - 12;
+        wheelCtx.clearRect(0, 0, size, size);
+
+        if (!items.length) {
+          wheelCtx.fillStyle = "#1e293b";
+          wheelCtx.beginPath();
+          wheelCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+          wheelCtx.fill();
+          wheelCtx.fillStyle = "#94a3b8";
+          wheelCtx.font = "bold 26px sans-serif";
+          wheelCtx.textAlign = "center";
+          wheelCtx.textBaseline = "middle";
+          wheelCtx.fillText("抽籤池為空", cx, cy);
+          return;
+        }
+
+        const sliceCount = Math.min(items.length, 40);
+        const displayItems = items.slice(0, sliceCount);
+        const sliceAngle = (Math.PI * 2) / sliceCount;
+
+        for (let i = 0; i < sliceCount; i++) {
+          const start = wheelAngle + i * sliceAngle - Math.PI / 2;
+          const end = start + sliceAngle;
+
+          wheelCtx.beginPath();
+          wheelCtx.moveTo(cx, cy);
+          wheelCtx.arc(cx, cy, radius, start, end);
+          wheelCtx.closePath();
+          wheelCtx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+          wheelCtx.fill();
+          wheelCtx.lineWidth = 2;
+          wheelCtx.strokeStyle = "rgba(15, 23, 42, 0.55)";
+          wheelCtx.stroke();
+
+          // Label
+          wheelCtx.save();
+          wheelCtx.translate(cx, cy);
+          wheelCtx.rotate(start + sliceAngle / 2);
+          wheelCtx.textAlign = "right";
+          wheelCtx.textBaseline = "middle";
+          wheelCtx.fillStyle = "#ffffff";
+          const fontSize = sliceCount > 20 ? 15 : sliceCount > 12 ? 19 : 24;
+          wheelCtx.font = `bold ${fontSize}px sans-serif`;
+          const label = displayItems[i].length > 10 ? displayItems[i].slice(0, 9) + "…" : displayItems[i];
+          wheelCtx.fillText(label, radius - 20, 0);
+          wheelCtx.restore();
+        }
+
+        // Center hub
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy, 28, 0, Math.PI * 2);
+        wheelCtx.fillStyle = "#0f172a";
+        wheelCtx.fill();
+        wheelCtx.lineWidth = 4;
+        wheelCtx.strokeStyle = "#f59e0b";
+        wheelCtx.stroke();
+      }
+
+      function renderHistory() {
+        historyCountEl.textContent = state.history.length;
+        if (!state.history.length) {
+          historyListEl.innerHTML = '<div class="empty-note">尚無抽籤紀錄</div>';
+          return;
+        }
+        historyListEl.innerHTML = "";
+        state.history.slice().reverse().forEach((entry, idx) => {
+          const roundNum = state.history.length - idx;
+          const row = document.createElement("div");
+          row.className = "history-item";
+          const roundEl = document.createElement("span");
+          roundEl.className = "history-round";
+          roundEl.textContent = `第 ${roundNum} 輪 · ${entry.time}`;
+          const winEl = document.createElement("span");
+          winEl.className = "history-winners";
+          winEl.textContent = entry.winners.join("、");
+          row.appendChild(roundEl);
+          row.appendChild(winEl);
+          historyListEl.appendChild(row);
+        });
+      }
+
+      // Confetti celebration
+      function launchConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        const particles = Array.from({ length: 90 }, () => ({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 120,
+          w: 7 + Math.random() * 7,
+          h: 5 + Math.random() * 6,
+          vx: (Math.random() - 0.5) * 5,
+          vy: 3 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          color: WHEEL_COLORS[Math.floor(Math.random() * WHEEL_COLORS.length)]
+        }));
+
+        let frames = 0;
+        function step() {
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.08;
+            p.rot += p.vrot;
+            confettiCtx.save();
+            confettiCtx.translate(p.x, p.y);
+            confettiCtx.rotate(p.rot);
+            confettiCtx.fillStyle = p.color;
+            confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            confettiCtx.restore();
+          });
+          frames++;
+          if (frames < 130) {
+            requestAnimationFrame(step);
+          } else {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      function pickWinners(pool, count) {
+        const picked = [];
+        const working = pool.slice();
+        for (let i = 0; i < count; i++) {
+          if (state.noRepeat) {
+            if (!working.length) break;
+            const idx = secureRandInt(working.length);
+            picked.push(working.splice(idx, 1)[0]);
+          } else {
+            const idx = secureRandInt(pool.length);
+            picked.push(pool[idx]);
+          }
+        }
+        return picked;
+      }
+
+      function finishDraw(winners) {
+        if (state.noRepeat) {
+          state.drawnSet.push(...winners);
+        }
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString("zh-TW", { hour12: false });
+        state.history.push({ time: timeStr, winners });
+        saveState();
+        updateStatsAndWheel();
+        renderHistory();
+        playFanfare();
+        launchConfetti();
+        isDrawing = false;
+        drawBtn.disabled = false;
+      }
+
+      function startSlotAnimation(pool, winners) {
+        stageStatus.textContent = "抽籤中...";
+        let elapsed = 0;
+        const duration = 1400;
+        const interval = 65;
+
+        const timer = setInterval(() => {
+          elapsed += interval;
+          winnersGrid.innerHTML = "";
+          winners.forEach(() => {
+            const pill = document.createElement("div");
+            pill.className = "winner-pill rolling";
+            pill.textContent = pool[secureRandInt(pool.length)];
+            winnersGrid.appendChild(pill);
+          });
+          playTick(440 + Math.random() * 140, 0.03);
+
+          if (elapsed >= duration) {
+            clearInterval(timer);
+            stageStatus.textContent = `🎉 恭喜以下 ${winners.length} 位中選！`;
+            winnersGrid.innerHTML = "";
+            winners.forEach(w => {
+              const pill = document.createElement("div");
+              pill.className = "winner-pill";
+              pill.textContent = w;
+              winnersGrid.appendChild(pill);
+            });
+            finishDraw(winners);
+          }
+        }, interval);
+      }
+
+      function startWheelAnimation(avail, winner) {
+        const sliceCount = Math.min(avail.length, 40);
+        const displayItems = avail.slice(0, sliceCount);
+        const targetIdx = displayItems.indexOf(winner);
+        const sliceAngle = (Math.PI * 2) / sliceCount;
+
+        // Pointer is at top (-PI/2); slice i occupies [wheelAngle + i*sliceAngle, wheelAngle + (i+1)*sliceAngle]
+        const desiredMod = (Math.PI * 2 - (targetIdx + 0.5) * sliceAngle) % (Math.PI * 2);
+        const currentMod = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        let deltaMod = desiredMod - currentMod;
+        if (deltaMod <= 0) deltaMod += Math.PI * 2;
+
+        const totalDelta = Math.PI * 2 * 6 + deltaMod;
+        const startAngle = wheelAngle;
+        const duration = 3200;
+        const startTime = performance.now();
+        let lastSlice = -1;
+        wheelResult.textContent = "轉動中...";
+
+        function animate(now) {
+          const t = Math.min((now - startTime) / duration, 1);
+          const ease = 1 - Math.pow(1 - t, 4);
+          wheelAngle = startAngle + totalDelta * ease;
+          drawWheel(avail);
+
+          const curSlice = Math.floor((((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / sliceAngle);
+          if (curSlice !== lastSlice) {
+            lastSlice = curSlice;
+            playTick(560, 0.025);
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            wheelResult.textContent = `🎉 抽中：${winner}`;
+            finishDraw([winner]);
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      function handleDraw() {
+        if (isDrawing) return;
+        const avail = getAvailablePool();
+        if (!avail.length) {
+          showToast("抽籤池已空！請新增項目或點擊「重置抽籤池」。");
+          return;
+        }
+
+        let count = Math.max(1, parseInt(drawCountInput.value, 10) || 1);
+        if (state.view === "wheel") {
+          if (count > 1) {
+            showToast("轉盤模式每次抽 1 個；若需多抽請切換至「滾動卡片」");
+            count = 1;
+            drawCountInput.value = 1;
+          }
+          if (avail.length > 40) {
+            showToast("項目超過 40 個，已自動切換為「滾動卡片」模式進行抽取");
+            state.view = "slot";
+            renderUI();
+          }
+        }
+
+        if (state.noRepeat && count > avail.length) {
+          count = avail.length;
+          drawCountInput.value = count;
+        }
+
+        isDrawing = true;
+        drawBtn.disabled = true;
+
+        if (state.view === "wheel") {
+          const sliceAvail = avail.slice(0, 40);
+          const winner = sliceAvail[secureRandInt(sliceAvail.length)];
+          startWheelAnimation(avail, winner);
+        } else {
+          const winners = pickWinners(avail, count);
+          startSlotAnimation(avail, winners);
+        }
+      }
+
+      // Event Listeners
+      titleInput.addEventListener("input", () => {
+        state.title = titleInput.value;
+        pageTitle.textContent = state.title.trim() || "幸運抽籤工具";
+        saveState();
+      });
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.mode = btn.dataset.mode;
+          state.drawnSet = [];
+          saveState();
+          renderUI();
+        });
+      });
+
+      addItemBtn.addEventListener("click", addNewItem);
+      newItemInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addNewItem();
+        }
+      });
+
+      listModeCardsBtn.addEventListener("click", () => {
+        state.listEditorMode = "cards";
+        saveState();
+        renderUI();
+      });
+
+      listModeBulkBtn.addEventListener("click", () => {
+        state.listEditorMode = "bulk";
+        saveState();
+        renderUI();
+      });
+
+      savePresetBtn.addEventListener("click", () => {
+        if (!parseListItems().length) {
+          showToast("名單是空的，無法存成範本");
+          return;
+        }
+        const defaultName = state.title.trim() || `我的名單 ${(state.customPresets || []).length + 1}`;
+        const name = prompt("請輸入這個自訂範本的名稱：", defaultName);
+        if (!name || !name.trim()) return;
+        if (!Array.isArray(state.customPresets)) state.customPresets = [];
+        state.customPresets.push({ name: name.trim(), rawText: state.rawText });
+        saveState();
+        renderPresets();
+        showToast(`已儲存範本「${name.trim()}」`);
+      });
+
+      itemsTextarea.addEventListener("input", () => {
+        state.rawText = itemsTextarea.value;
+        saveState();
+        updateStatsAndWheel();
+      });
+
+      rangeMinInput.addEventListener("input", () => {
+        state.rangeMin = parseInt(rangeMinInput.value, 10) || 0;
+        state.drawnSet = [];
+        saveState();
+        updateStatsAndWheel();
+      });
+
+      rangeMaxInput.addEventListener("input", () => {
+        state.rangeMax = parseInt(rangeMaxInput.value, 10) || 0;
+        state.drawnSet = [];
+        saveState();
+        updateStatsAndWheel();
+      });
+
+      drawCountInput.addEventListener("change", () => {
+        state.drawCount = Math.max(1, parseInt(drawCountInput.value, 10) || 1);
+        drawCountInput.value = state.drawCount;
+        saveState();
+      });
+
+      noRepeatToggle.addEventListener("change", () => {
+        state.noRepeat = noRepeatToggle.checked;
+        saveState();
+        updateStatsAndWheel();
+      });
+
+      dedupeToggle.addEventListener("change", () => {
+        state.dedupe = dedupeToggle.checked;
+        saveState();
+        updateStatsAndWheel();
+      });
+
+      clearListBtn.addEventListener("click", () => {
+        state.rawText = "";
+        state.drawnSet = [];
+        saveState();
+        renderUI();
+      });
+
+      resetPoolBtn.addEventListener("click", () => {
+        state.drawnSet = [];
+        saveState();
+        updateStatsAndWheel();
+        showToast("已重置抽籤池");
+      });
+
+      viewSlotBtn.addEventListener("click", () => {
+        state.view = "slot";
+        saveState();
+        renderUI();
+      });
+
+      viewWheelBtn.addEventListener("click", () => {
+        state.view = "wheel";
+        saveState();
+        renderUI();
+      });
+
+      soundToggleBtn.addEventListener("click", () => {
+        state.sound = !state.sound;
+        saveState();
+        renderUI();
+      });
+
+      drawBtn.addEventListener("click", handleDraw);
+
+      copyHistoryBtn.addEventListener("click", async () => {
+        if (!state.history.length) return showToast("目前沒有紀錄可複製");
+        const text = state.history
+          .map((h, i) => `第 ${i + 1} 輪 (${h.time}): ${h.winners.join("、")}`)
+          .join("\n");
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("已複製中獎紀錄");
+        } catch (_) {
+          showToast("無法存取剪貼簿");
+        }
+      });
+
+      exportCsvBtn.addEventListener("click", () => {
+        if (!state.history.length) return showToast("目前沒有紀錄可匯出");
+        const bom = "\uFEFF";
+        const rows = [["輪次", "時間", "中獎結果"]];
+        state.history.forEach((h, i) => {
+          rows.push([i + 1, h.time, h.winners.join(" | ")]);
+        });
+        const csv = bom + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "lucky-draw-history.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      clearHistoryBtn.addEventListener("click", () => {
+        state.history = [];
+        saveState();
+        renderHistory();
+        showToast("已清除中獎紀錄");
+      });
+
+      shareBtn.addEventListener("click", async () => {
+        const payload = {
+          title: state.title,
+          mode: state.mode,
+          rawText: state.rawText,
+          rangeMin: state.rangeMin,
+          rangeMax: state.rangeMax,
+          drawCount: state.drawCount,
+          noRepeat: state.noRepeat,
+          dedupe: state.dedupe
+        };
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+        const shareUrl = `${location.origin === "null" ? location.href.split("#")[0] : location.origin + location.pathname}#data=${encoded}`;
+        history.replaceState(null, "", "#data=" + encoded);
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast("已複製附帶名單的網址！");
+        } catch (_) {
+          showToast("已更新網址列，請直接複製網址");
+        }
+      });
+
+      loadState();
+      renderUI();
+    })();
+  </script>
+</body>
+</html>
